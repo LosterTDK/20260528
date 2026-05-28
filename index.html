@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI 测试页</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar" role="banner">
+        <div class="topbar__left">
+          <button class="icon-btn" id="btnSidebar" type="button" aria-label="切换侧边栏" aria-expanded="true">
+            <span class="icon" aria-hidden="true">☰</span>
+          </button>
+          <a class="brand" href="#" aria-label="回到首页">
+            <span class="brand__mark" aria-hidden="true">●</span>
+            <span class="brand__text">Test UI</span>
+          </a>
+          <nav class="topnav" aria-label="顶部导航">
+            <a class="topnav__item is-active" href="#">概览</a>
+            <a class="topnav__item" href="#components">组件</a>
+            <a class="topnav__item" href="#forms">表单</a>
+            <a class="topnav__item" href="#table">表格</a>
+          </nav>
+        </div>
+        <div class="topbar__right">
+          <div class="search">
+            <span class="search__icon" aria-hidden="true">⌕</span>
+            <input id="globalSearch" class="search__input" placeholder="搜索（仅演示）" autocomplete="off" />
+          </div>
+          <button class="pill" id="btnTheme" type="button" aria-label="切换主题">
+            <span class="pill__icon" aria-hidden="true">◐</span>
+            <span class="pill__text" id="themeLabel">浅色</span>
+          </button>
+          <button class="pill pill--primary" id="btnToast" type="button">
+            <span class="pill__icon" aria-hidden="true">＋</span>
+            <span class="pill__text">测试提示</span>
+          </button>
+        </div>
+      </header>
+
+      <aside class="sidebar" id="sidebar" role="navigation" aria-label="侧边导航">
+        <div class="sidebar__section">
+          <div class="sidebar__title">快捷入口</div>
+          <a class="sidebar__item is-active" href="#overview">
+            <span class="sidebar__icon" aria-hidden="true">▣</span>
+            <span class="sidebar__text">概览</span>
+          </a>
+          <a class="sidebar__item" href="#components">
+            <span class="sidebar__icon" aria-hidden="true">◧</span>
+            <span class="sidebar__text">组件</span>
+          </a>
+          <a class="sidebar__item" href="#forms">
+            <span class="sidebar__icon" aria-hidden="true">✎</span>
+            <span class="sidebar__text">表单</span>
+          </a>
+          <a class="sidebar__item" href="#table">
+            <span class="sidebar__icon" aria-hidden="true">≣</span>
+            <span class="sidebar__text">表格</span>
+          </a>
+        </div>
+        <div class="sidebar__section">
+          <div class="sidebar__title">状态</div>
+          <div class="chip-row">
+            <span class="chip chip--success">在线</span>
+            <span class="chip chip--warn">警告</span>
+            <span class="chip chip--danger">错误</span>
+          </div>
+        </div>
+        <div class="sidebar__section">
+          <div class="sidebar__title">系统</div>
+          <button class="sidebar__item as-btn" id="btnModal" type="button">
+            <span class="sidebar__icon" aria-hidden="true">⧉</span>
+            <span class="sidebar__text">打开弹窗</span>
+          </button>
+          <button class="sidebar__item as-btn" id="btnLoading" type="button">
+            <span class="sidebar__icon" aria-hidden="true">↻</span>
+            <span class="sidebar__text">切换骨架屏</span>
+          </button>
+        </div>
+        <div class="sidebar__footer">
+          <div class="muted">用于 UI 测试（无后端）</div>
+        </div>
+      </aside>
+
+      <main class="main" id="overview">
+        <div class="content">
+          <section class="grid" aria-label="指标卡片">
+            <article class="card">
+              <div class="card__head">
+                <div class="card__title">请求数</div>
+                <span class="tag">今日</span>
+              </div>
+              <div class="metric">
+                <div class="metric__value" id="mRequests">—</div>
+                <div class="metric__delta is-up" id="mRequestsDelta">—</div>
+              </div>
+              <div class="spark" aria-hidden="true"></div>
+            </article>
+
+            <article class="card">
+              <div class="card__head">
+                <div class="card__title">成功率</div>
+                <span class="tag tag--good">SLA</span>
+              </div>
+              <div class="metric">
+                <div class="metric__value" id="mSuccess">—</div>
+                <div class="metric__delta is-flat" id="mSuccessDelta">—</div>
+              </div>
+              <div class="progress">
+                <div class="progress__bar" id="pSuccess" style="width: 0%"></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card__head">
+                <div class="card__title">平均耗时</div>
+                <span class="tag tag--neutral">ms</span>
+              </div>
+              <div class="metric">
+                <div class="metric__value" id="mLatency">—</div>
+                <div class="metric__delta is-down" id="mLatencyDelta">—</div>
+              </div>
+              <div class="bar-row" aria-hidden="true">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel" id="components" aria-label="组件示例">
+            <div class="panel__head">
+              <h2 class="panel__title">组件</h2>
+              <div class="panel__actions">
+                <button class="btn" id="btnPrimary" type="button">主要按钮</button>
+                <button class="btn btn--ghost" id="btnGhost" type="button">次要按钮</button>
+                <button class="btn btn--danger" id="btnDanger" type="button">危险按钮</button>
+              </div>
+            </div>
+            <div class="panel__body">
+              <div class="two-col">
+                <div class="card card--soft">
+                  <div class="card__head">
+                    <div class="card__title">状态切换</div>
+                    <span class="tag tag--neutral">toggle</span>
+                  </div>
+                  <div class="row">
+                    <label class="switch">
+                      <input id="swA" type="checkbox" checked />
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="switch__label">启用通知</span>
+                    </label>
+                    <label class="switch">
+                      <input id="swB" type="checkbox" />
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="switch__label">启用实验特性</span>
+                    </label>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row">
+                    <span class="kbd">Ctrl</span><span class="kbd">K</span>
+                    <span class="muted">键位样式展示</span>
+                  </div>
+                </div>
+
+                <div class="card card--soft">
+                  <div class="card__head">
+                    <div class="card__title">简单图表</div>
+                    <span class="tag">canvas</span>
+                  </div>
+                  <canvas id="chart" width="720" height="220" class="chart" role="img" aria-label="演示柱状图"></canvas>
+                  <div class="muted">数据为前端随机生成，用于布局/交互测试。</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="forms" aria-label="表单示例">
+            <div class="panel__head">
+              <h2 class="panel__title">表单</h2>
+              <div class="panel__actions">
+                <span class="tag tag--neutral" id="formStatus">未提交</span>
+              </div>
+            </div>
+            <div class="panel__body">
+              <form class="form" id="demoForm">
+                <div class="field">
+                  <label class="label" for="fName">名称</label>
+                  <input class="input" id="fName" name="name" placeholder="例如：测试用户" required />
+                </div>
+                <div class="field">
+                  <label class="label" for="fType">类型</label>
+                  <select class="input" id="fType" name="type">
+                    <option value="alpha">Alpha</option>
+                    <option value="beta">Beta</option>
+                    <option value="stable" selected>Stable</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="label" for="fDate">日期</label>
+                  <input class="input" id="fDate" name="date" type="date" />
+                </div>
+                <div class="field field--full">
+                  <label class="label" for="fDesc">描述</label>
+                  <textarea class="input" id="fDesc" name="desc" rows="3" placeholder="用于测试多行输入"></textarea>
+                </div>
+                <div class="field field--full">
+                  <label class="checkbox">
+                    <input id="fAgree" type="checkbox" required />
+                    <span>我已阅读并同意（演示）</span>
+                  </label>
+                </div>
+                <div class="form__actions">
+                  <button class="btn" type="submit">提交</button>
+                  <button class="btn btn--ghost" type="reset">重置</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel" id="table" aria-label="表格示例">
+            <div class="panel__head">
+              <h2 class="panel__title">表格</h2>
+              <div class="panel__actions">
+                <div class="seg" role="tablist" aria-label="筛选">
+                  <button class="seg__btn is-active" type="button" data-filter="all" role="tab" aria-selected="true">全部</button>
+                  <button class="seg__btn" type="button" data-filter="success" role="tab" aria-selected="false">成功</button>
+                  <button class="seg__btn" type="button" data-filter="warning" role="tab" aria-selected="false">警告</button>
+                  <button class="seg__btn" type="button" data-filter="error" role="tab" aria-selected="false">错误</button>
+                </div>
+              </div>
+            </div>
+            <div class="panel__body">
+              <div class="table-toolbar">
+                <input class="input input--sm" id="tableSearch" placeholder="搜索 ID / 名称" autocomplete="off" />
+                <div class="spacer"></div>
+                <button class="btn btn--ghost btn--sm" id="btnRefresh" type="button">刷新数据</button>
+              </div>
+              <div class="table-wrap" id="tableWrap">
+                <table class="table" aria-label="演示数据表格">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>名称</th>
+                      <th>状态</th>
+                      <th>耗时</th>
+                      <th>更新时间</th>
+                      <th class="th-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableBody"></tbody>
+                </table>
+              </div>
+              <div class="pager">
+                <button class="btn btn--ghost btn--sm" id="btnPrev" type="button">上一页</button>
+                <div class="pager__meta" id="pagerMeta">—</div>
+                <button class="btn btn--ghost btn--sm" id="btnNext" type="button">下一页</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="overlay" id="overlay" hidden></div>
+
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+      <div class="modal__panel" role="document">
+        <div class="modal__head">
+          <div class="modal__title" id="modalTitle">弹窗（用于交互测试）</div>
+          <button class="icon-btn" id="btnModalClose" type="button" aria-label="关闭弹窗">
+            <span class="icon" aria-hidden="true">✕</span>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="muted">这是一个纯前端页面，包含主题、提示、表单、表格、分页与简单图表。</div>
+          <div class="divider"></div>
+          <div class="row">
+            <button class="btn" id="btnModalToast" type="button">在弹窗里发提示</button>
+            <button class="btn btn--ghost" id="btnModalRandom" type="button">生成随机指标</button>
+          </div>
+        </div>
+        <div class="modal__foot">
+          <button class="btn btn--ghost" id="btnModalCancel" type="button">取消</button>
+          <button class="btn" id="btnModalOk" type="button">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toasts" aria-live="polite" aria-relevant="additions"></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
