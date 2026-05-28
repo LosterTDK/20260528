@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini · Todo</title>
+    <style>
+      :root{
+        --bg:#0b1020;
+        --panel:rgba(255,255,255,.06);
+        --border:rgba(255,255,255,.10);
+        --text:#e9eeff;
+        --muted:#a6b1d3;
+        --brand:#7c5cff;
+        --ok:#2ee6a6;
+        --danger:#ff466c;
+        --radius:16px;
+        --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+      }
+      *{box-sizing:border-box}
+      body{
+        margin:0;
+        font-family:var(--font);
+        color:var(--text);
+        background:
+          radial-gradient(1000px 420px at 10% 0%, rgba(124,92,255,.25), transparent 60%),
+          radial-gradient(1000px 420px at 90% 10%, rgba(46,230,166,.16), transparent 60%),
+          var(--bg);
+      }
+      .wrap{max-width:860px; margin:0 auto; padding:18px}
+      .top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px}
+      .title{font-weight:900; letter-spacing:.2px}
+      .panel{
+        border-radius:var(--radius);
+        border:1px solid var(--border);
+        background:var(--panel);
+        padding:14px;
+      }
+      .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+      .input{
+        flex:1 1 320px;
+        border-radius:14px;
+        border:1px solid var(--border);
+        background:rgba(255,255,255,.04);
+        padding:12px 12px;
+        outline:none;
+        color:var(--text);
+      }
+      .btn{
+        border-radius:14px;
+        border:1px solid rgba(124,92,255,.26);
+        background:rgba(124,92,255,.16);
+        color:var(--text);
+        padding:12px 12px;
+        font-weight:800;
+        cursor:pointer;
+      }
+      .btn:hover{filter:brightness(1.06)}
+      .btn--ghost{border-color:var(--border); background:rgba(255,255,255,.03)}
+      .btn--danger{border-color:rgba(255,70,108,.28); background:rgba(255,70,108,.12)}
+      .seg{
+        display:flex; gap:6px; padding:6px;
+        border-radius:16px;
+        border:1px solid var(--border);
+        background:rgba(255,255,255,.02);
+      }
+      .seg button{
+        border:none;
+        border-radius:12px;
+        padding:10px 12px;
+        cursor:pointer;
+        background:transparent;
+        color:var(--muted);
+        font-weight:850;
+      }
+      .seg button.is-active{
+        background:rgba(124,92,255,.16);
+        color:var(--text);
+      }
+      .meta{color:var(--muted); font-size:13px}
+      .list{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+      .item{
+        display:flex; gap:10px; align-items:flex-start;
+        border-radius:16px;
+        border:1px solid var(--border);
+        background:rgba(255,255,255,.03);
+        padding:12px 12px;
+      }
+      .item input{width:18px; height:18px; margin-top:2px}
+      .item__main{min-width:0; flex:1 1 auto}
+      .item__text{font-weight:850; word-break:break-word}
+      .item.is-done .item__text{color:var(--muted); text-decoration:line-through}
+      .item__sub{margin-top:4px; color:var(--muted); font-size:12px}
+      .pill{
+        font-size:12px;
+        padding:6px 10px;
+        border-radius:999px;
+        border:1px solid var(--border);
+        color:var(--muted);
+        background:rgba(255,255,255,.02);
+      }
+      .pill--ok{color:var(--ok); border-color:rgba(46,230,166,.28); background:rgba(46,230,166,.10)}
+      .pill--danger{color:var(--danger); border-color:rgba(255,70,108,.28); background:rgba(255,70,108,.10)}
+      @media (max-width:640px){.wrap{padding:14px}}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <div class="title">Mini Todo（本地存储）</div>
+        <a class="meta" href="./index.html">返回主 UI</a>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <input id="todoInput" class="input" placeholder="输入任务，回车添加" autocomplete="off" />
+          <button id="btnAdd" class="btn" type="button">添加</button>
+          <button id="btnClearDone" class="btn btn--ghost" type="button">清除已完成</button>
+          <button id="btnReset" class="btn btn--danger" type="button">重置</button>
+        </div>
+        <div class="row" style="margin-top:12px; justify-content:space-between">
+          <div class="seg" role="tablist" aria-label="筛选">
+            <button type="button" class="is-active" data-filter="all">全部</button>
+            <button type="button" data-filter="active">未完成</button>
+            <button type="button" data-filter="done">已完成</button>
+          </div>
+          <div class="meta" id="meta">—</div>
+        </div>
+        <div class="list" id="list" aria-label="任务列表"></div>
+      </div>
+    </div>
+
+    <script>
+      const key = "mini-todo-items";
+      const $ = (s, r = document) => r.querySelector(s);
+      const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+      const escapeHtml = (v) =>
+        String(v)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      const now = () => {
+        const d = new Date();
+        const pad = (x) => String(x).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+
+      let filter = "all";
+      let items = [];
+
+      const load = () => {
+        try {
+          const raw = localStorage.getItem(key);
+          const parsed = raw ? JSON.parse(raw) : [];
+          items = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          items = [];
+        }
+      };
+      const save = () => localStorage.setItem(key, JSON.stringify(items));
+
+      const setFilter = (f) => {
+        filter = f;
+        $$(".seg button").forEach((b) => b.classList.toggle("is-active", b.dataset.filter === f));
+        render();
+      };
+
+      const addItem = (text) => {
+        const t = String(text || "").trim();
+        if (!t) return;
+        const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + String(Math.random());
+        items.unshift({ id, text: t, done: false, createdAt: now() });
+        save();
+        render();
+      };
+
+      const toggleItem = (id) => {
+        const it = items.find((x) => x.id === id);
+        if (!it) return;
+        it.done = !it.done;
+        save();
+        render();
+      };
+
+      const removeItem = (id) => {
+        items = items.filter((x) => x.id !== id);
+        save();
+        render();
+      };
+
+      const clearDone = () => {
+        items = items.filter((x) => !x.done);
+        save();
+        render();
+      };
+
+      const reset = () => {
+        items = [
+          { id: "a1", text: "打开主 UI 页面", done: true, createdAt: now() },
+          { id: "a2", text: "测试筛选与本地存储", done: false, createdAt: now() },
+          { id: "a3", text: "测试删除与清空已完成", done: false, createdAt: now() },
+        ];
+        save();
+        render();
+      };
+
+      const render = () => {
+        const list = $("#list");
+        const view =
+          filter === "all" ? items : filter === "active" ? items.filter((x) => !x.done) : items.filter((x) => x.done);
+        list.innerHTML = view
+          .map((it) => {
+            const pill = it.done ? `<span class="pill pill--ok">已完成</span>` : `<span class="pill">进行中</span>`;
+            return `
+              <div class="item ${it.done ? "is-done" : ""}" data-id="${escapeHtml(it.id)}">
+                <input type="checkbox" ${it.done ? "checked" : ""} aria-label="完成" />
+                <div class="item__main">
+                  <div class="item__text">${escapeHtml(it.text)}</div>
+                  <div class="item__sub">${escapeHtml(it.createdAt)}</div>
+                </div>
+                ${pill}
+                <button class="btn btn--ghost" type="button" data-action="remove">删除</button>
+              </div>
+            `;
+          })
+          .join("");
+
+        const total = items.length;
+        const done = items.filter((x) => x.done).length;
+        const active = total - done;
+        $("#meta").textContent = `共 ${total} · 未完成 ${active} · 已完成 ${done}`;
+      };
+
+      $("#btnAdd").addEventListener("click", () => {
+        addItem($("#todoInput").value);
+        $("#todoInput").value = "";
+        $("#todoInput").focus();
+      });
+      $("#todoInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          addItem($("#todoInput").value);
+          $("#todoInput").value = "";
+        }
+      });
+      $("#btnClearDone").addEventListener("click", clearDone);
+      $("#btnReset").addEventListener("click", reset);
+      $$(".seg button").forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.filter || "all")));
+
+      $("#list").addEventListener("click", (e) => {
+        const item = e.target.closest(".item");
+        if (!item) return;
+        const id = item.getAttribute("data-id");
+        if (!id) return;
+        if (e.target.matches('input[type="checkbox"]')) toggleItem(id);
+        if (e.target.matches('button[data-action="remove"]')) removeItem(id);
+      });
+
+      load();
+      if (items.length === 0) reset();
+      render();
+    </script>
+  </body>
+</html>

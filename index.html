@@ -18,10 +18,13 @@
             <span class="brand__text">Test UI</span>
           </a>
           <nav class="topnav" aria-label="顶部导航">
-            <a class="topnav__item is-active" href="#">概览</a>
+            <a class="topnav__item is-active" href="#overview">概览</a>
             <a class="topnav__item" href="#components">组件</a>
             <a class="topnav__item" href="#forms">表单</a>
             <a class="topnav__item" href="#table">表格</a>
+            <a class="topnav__item" href="#layout">布局</a>
+            <a class="topnav__item" href="#kanban">看板</a>
+            <a class="topnav__item" href="#assets">上传</a>
           </nav>
         </div>
         <div class="topbar__right">
@@ -58,6 +61,18 @@
           <a class="sidebar__item" href="#table">
             <span class="sidebar__icon" aria-hidden="true">≣</span>
             <span class="sidebar__text">表格</span>
+          </a>
+          <a class="sidebar__item" href="#layout">
+            <span class="sidebar__icon" aria-hidden="true">▦</span>
+            <span class="sidebar__text">布局</span>
+          </a>
+          <a class="sidebar__item" href="#kanban">
+            <span class="sidebar__icon" aria-hidden="true">▤</span>
+            <span class="sidebar__text">看板</span>
+          </a>
+          <a class="sidebar__item" href="#assets">
+            <span class="sidebar__icon" aria-hidden="true">⤒</span>
+            <span class="sidebar__text">上传</span>
           </a>
         </div>
         <div class="sidebar__section">
@@ -255,6 +270,198 @@
                 <button class="btn btn--ghost btn--sm" id="btnPrev" type="button">上一页</button>
                 <div class="pager__meta" id="pagerMeta">—</div>
                 <button class="btn btn--ghost btn--sm" id="btnNext" type="button">下一页</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="layout" aria-label="布局示例">
+            <div class="panel__head">
+              <h2 class="panel__title">布局</h2>
+              <div class="panel__actions">
+                <span class="tag tag--neutral">tabs / accordion</span>
+              </div>
+            </div>
+            <div class="panel__body">
+              <nav class="crumbs" aria-label="面包屑">
+                <a class="crumbs__item" href="#overview">首页</a>
+                <span class="crumbs__sep" aria-hidden="true">/</span>
+                <a class="crumbs__item" href="#layout">布局</a>
+                <span class="crumbs__sep" aria-hidden="true">/</span>
+                <span class="crumbs__item is-current" aria-current="page">组件组合</span>
+              </nav>
+
+              <div class="layout-grid" data-tabs="layoutTabs">
+                <div class="card card--soft">
+                  <div class="card__head">
+                    <div class="card__title">标签页</div>
+                    <span class="tag">interactive</span>
+                  </div>
+                  <div class="tabs" role="tablist" aria-label="布局标签">
+                    <button class="tabs__btn is-active" type="button" role="tab" aria-selected="true" aria-controls="tabIntro" data-tab="intro">简介</button>
+                    <button class="tabs__btn" type="button" role="tab" aria-selected="false" aria-controls="tabStats" data-tab="stats">统计</button>
+                    <button class="tabs__btn" type="button" role="tab" aria-selected="false" aria-controls="tabLog" data-tab="log">日志</button>
+                  </div>
+                  <div class="tabpanels">
+                    <div class="tabpanel" id="tabIntro" role="tabpanel" data-panel="intro">
+                      <div class="row">
+                        <span class="badge">New</span>
+                        <span class="badge badge--success">Ready</span>
+                        <span class="badge badge--warn">Beta</span>
+                        <span class="badge badge--danger">Block</span>
+                      </div>
+                      <div class="divider"></div>
+                      <div class="muted">这是一个纯静态页面，用于测试不同组件在同一布局下的表现。</div>
+                      <div class="divider"></div>
+                      <div class="kv">
+                        <div class="kv__item">
+                          <div class="kv__k">环境</div>
+                          <div class="kv__v">Web</div>
+                        </div>
+                        <div class="kv__item">
+                          <div class="kv__k">渲染</div>
+                          <div class="kv__v">HTML/CSS/JS</div>
+                        </div>
+                        <div class="kv__item">
+                          <div class="kv__k">状态</div>
+                          <div class="kv__v">无后端</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="tabpanel is-hidden" id="tabStats" role="tabpanel" data-panel="stats">
+                      <div class="stat-grid">
+                        <div class="stat">
+                          <div class="stat__k">并发</div>
+                          <div class="stat__v" id="sConcurrent">—</div>
+                        </div>
+                        <div class="stat">
+                          <div class="stat__k">命中率</div>
+                          <div class="stat__v" id="sHit">—</div>
+                        </div>
+                        <div class="stat">
+                          <div class="stat__k">队列</div>
+                          <div class="stat__v" id="sQueue">—</div>
+                        </div>
+                      </div>
+                      <div class="divider"></div>
+                      <div class="row">
+                        <button class="btn" id="btnGenStats" type="button">生成随机统计</button>
+                        <button class="btn btn--ghost" id="btnCopyJson" type="button">复制 JSON</button>
+                      </div>
+                      <pre class="code" id="statsJson" aria-label="统计 JSON"></pre>
+                    </div>
+
+                    <div class="tabpanel is-hidden" id="tabLog" role="tabpanel" data-panel="log">
+                      <div class="timeline" id="timeline" aria-label="日志时间线"></div>
+                      <div class="divider"></div>
+                      <div class="row">
+                        <button class="btn" id="btnAddLog" type="button">追加一条日志</button>
+                        <button class="btn btn--ghost" id="btnClearLog" type="button">清空</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card card--soft">
+                  <div class="card__head">
+                    <div class="card__title">折叠面板</div>
+                    <span class="tag tag--neutral">accordion</span>
+                  </div>
+                  <div class="accordion" id="accordion">
+                    <div class="acc">
+                      <button class="acc__btn" type="button" aria-expanded="true" aria-controls="accA" data-acc="accA">
+                        <span>可访问性</span>
+                        <span class="acc__icon" aria-hidden="true">▾</span>
+                      </button>
+                      <div class="acc__panel" id="accA">
+                        <div class="muted">面板使用 aria-expanded / aria-controls，适合做可访问性测试。</div>
+                      </div>
+                    </div>
+                    <div class="acc">
+                      <button class="acc__btn" type="button" aria-expanded="false" aria-controls="accB" data-acc="accB">
+                        <span>内容区域</span>
+                        <span class="acc__icon" aria-hidden="true">▾</span>
+                      </button>
+                      <div class="acc__panel" id="accB" hidden>
+                        <div class="muted">这里可以放复杂表单、长文本、图表等，用于测试溢出与滚动。</div>
+                      </div>
+                    </div>
+                    <div class="acc">
+                      <button class="acc__btn" type="button" aria-expanded="false" aria-controls="accC" data-acc="accC">
+                        <span>空状态</span>
+                        <span class="acc__icon" aria-hidden="true">▾</span>
+                      </button>
+                      <div class="acc__panel" id="accC" hidden>
+                        <div class="empty">
+                          <div class="empty__icon" aria-hidden="true">◎</div>
+                          <div class="empty__title">暂无数据</div>
+                          <div class="empty__desc">用于测试空状态与按钮排布。</div>
+                          <div class="row">
+                            <button class="btn" id="btnEmptyAction" type="button">创建</button>
+                            <button class="btn btn--ghost" type="button">了解更多</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="kanban" aria-label="看板示例">
+            <div class="panel__head">
+              <h2 class="panel__title">看板</h2>
+              <div class="panel__actions">
+                <span class="tag">drag & drop</span>
+                <button class="btn btn--ghost btn--sm" id="btnResetKanban" type="button">重置</button>
+              </div>
+            </div>
+            <div class="panel__body">
+              <div class="kanban" id="kanbanBoard">
+                <section class="kan-col" data-col="todo" aria-label="待处理">
+                  <div class="kan-col__head">
+                    <div class="kan-col__title">待处理</div>
+                    <span class="tag tag--neutral" data-count="todo">0</span>
+                  </div>
+                  <div class="kan-list" data-list="todo"></div>
+                </section>
+                <section class="kan-col" data-col="doing" aria-label="进行中">
+                  <div class="kan-col__head">
+                    <div class="kan-col__title">进行中</div>
+                    <span class="tag tag--neutral" data-count="doing">0</span>
+                  </div>
+                  <div class="kan-list" data-list="doing"></div>
+                </section>
+                <section class="kan-col" data-col="done" aria-label="已完成">
+                  <div class="kan-col__head">
+                    <div class="kan-col__title">已完成</div>
+                    <span class="tag tag--neutral" data-count="done">0</span>
+                  </div>
+                  <div class="kan-list" data-list="done"></div>
+                </section>
+              </div>
+              <div class="muted">卡片支持拖拽移动，用于测试拖放交互与布局自适应。</div>
+            </div>
+          </section>
+
+          <section class="panel" id="assets" aria-label="上传示例">
+            <div class="panel__head">
+              <h2 class="panel__title">上传</h2>
+              <div class="panel__actions">
+                <span class="tag tag--neutral">local preview</span>
+                <button class="btn btn--ghost btn--sm" id="btnClearFiles" type="button">清空</button>
+              </div>
+            </div>
+            <div class="panel__body">
+              <div class="upload">
+                <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择或拖拽文件">
+                  <div class="dropzone__icon" aria-hidden="true">⤓</div>
+                  <div class="dropzone__title">拖拽文件到这里，或点击选择</div>
+                  <div class="dropzone__desc">仅本地预览，不会上传到服务器</div>
+                </div>
+                <input id="fileInput" class="is-hidden" type="file" multiple />
+                <div class="file-grid" id="fileGrid" aria-label="文件预览列表"></div>
               </div>
             </div>
           </section>

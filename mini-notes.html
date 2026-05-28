@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini · Notes</title>
+    <style>
+      :root{
+        --bg:#0b1020;
+        --panel:rgba(255,255,255,.06);
+        --border:rgba(255,255,255,.10);
+        --text:#e9eeff;
+        --muted:#a6b1d3;
+        --brand:#7c5cff;
+        --ok:#2ee6a6;
+        --danger:#ff466c;
+        --radius:18px;
+        --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+      }
+      *{box-sizing:border-box}
+      body{
+        margin:0;
+        font-family:var(--font);
+        color:var(--text);
+        background:
+          radial-gradient(980px 420px at 10% 0%, rgba(124,92,255,.25), transparent 60%),
+          radial-gradient(980px 420px at 90% 10%, rgba(46,230,166,.16), transparent 60%),
+          var(--bg);
+      }
+      .wrap{max-width:1100px; margin:0 auto; padding:18px}
+      .top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px}
+      .title{font-weight:950; letter-spacing:.2px}
+      .muted{color:var(--muted); font-size:13px}
+      .grid{display:grid; grid-template-columns: 360px 1fr; gap:12px}
+      .panel{
+        border-radius:var(--radius);
+        border:1px solid var(--border);
+        background:var(--panel);
+        padding:14px;
+      }
+      .input, textarea{
+        width:100%;
+        border-radius:14px;
+        border:1px solid var(--border);
+        background:rgba(255,255,255,.04);
+        padding:12px 12px;
+        outline:none;
+        color:var(--text);
+        font:inherit;
+      }
+      textarea{resize:vertical; min-height:220px}
+      .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+      .btn{
+        border-radius:14px;
+        border:1px solid rgba(124,92,255,.26);
+        background:rgba(124,92,255,.16);
+        color:var(--text);
+        padding:12px 12px;
+        font-weight:900;
+        cursor:pointer;
+      }
+      .btn--ghost{border-color:var(--border); background:rgba(255,255,255,.03)}
+      .btn--danger{border-color:rgba(255,70,108,.28); background:rgba(255,70,108,.12)}
+      .btn:hover{filter:brightness(1.06)}
+      .list{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+      .item{
+        border-radius:16px;
+        border:1px solid var(--border);
+        background:rgba(255,255,255,.03);
+        padding:12px 12px;
+        cursor:pointer;
+      }
+      .item:hover{background:rgba(255,255,255,.05)}
+      .item.is-active{border-color:rgba(124,92,255,.35); background:rgba(124,92,255,.10)}
+      .item__t{font-weight:950; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+      .item__m{margin-top:4px; display:flex; gap:8px; color:var(--muted); font-size:12px; flex-wrap:wrap}
+      .pill{
+        padding:6px 10px;
+        border-radius:999px;
+        border:1px solid var(--border);
+        background:rgba(255,255,255,.02);
+        color:var(--muted);
+        font-size:12px;
+      }
+      .pill--ok{border-color:rgba(46,230,166,.28); background:rgba(46,230,166,.10); color:var(--ok)}
+      .pill--danger{border-color:rgba(255,70,108,.28); background:rgba(255,70,108,.10); color:var(--danger)}
+      .preview{
+        border-radius:16px;
+        border:1px solid var(--border);
+        background:rgba(0,0,0,.18);
+        padding:12px 12px;
+        white-space:pre-wrap;
+        word-break:break-word;
+        line-height:1.55;
+        min-height:220px;
+      }
+      @media (max-width: 980px){.grid{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <div class="title">Mini Notes（本地存储 + 预览）</div>
+        <a class="muted" href="./index.html">返回主 UI</a>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <div class="row">
+            <button class="btn" id="btnNew" type="button">新建</button>
+            <button class="btn btn--ghost" id="btnDuplicate" type="button">复制</button>
+            <button class="btn btn--danger" id="btnDelete" type="button">删除</button>
+            <span class="pill" id="count">—</span>
+          </div>
+          <div class="list" id="list" aria-label="笔记列表"></div>
+        </div>
+
+        <div class="panel">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px">
+            <input class="input" id="title" placeholder="标题" />
+            <span class="pill pill--ok" id="status">已保存</span>
+          </div>
+          <div class="row" style="align-items:stretch; gap:12px">
+            <div style="flex:1 1 0">
+              <div class="muted" style="margin-bottom:8px">编辑</div>
+              <textarea id="content" placeholder="输入内容，将实时预览（纯文本）"></textarea>
+            </div>
+            <div style="flex:1 1 0">
+              <div class="muted" style="margin-bottom:8px">预览</div>
+              <div class="preview" id="preview" aria-label="预览"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const key = "mini-notes-items";
+      const $ = (s, r = document) => r.querySelector(s);
+      const escapeHtml = (v) =>
+        String(v)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      const now = () => {
+        const d = new Date();
+        const pad = (x) => String(x).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+      const id = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + String(Math.random()));
+
+      let notes = [];
+      let activeId = "";
+      let dirty = false;
+
+      const load = () => {
+        try {
+          const raw = localStorage.getItem(key);
+          const parsed = raw ? JSON.parse(raw) : [];
+          notes = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          notes = [];
+        }
+      };
+      const save = () => localStorage.setItem(key, JSON.stringify(notes));
+
+      const setActive = (nid) => {
+        activeId = nid;
+        const n = notes.find((x) => x.id === nid);
+        $("#title").value = n?.title ?? "";
+        $("#content").value = n?.content ?? "";
+        $("#preview").innerHTML = escapeHtml(n?.content ?? "");
+        dirty = false;
+        setStatus();
+        renderList();
+      };
+
+      const setStatus = () => {
+        const el = $("#status");
+        if (dirty) {
+          el.className = "pill pill--danger";
+          el.textContent = "未保存";
+        } else {
+          el.className = "pill pill--ok";
+          el.textContent = "已保存";
+        }
+      };
+
+      const renderList = () => {
+        $("#count").textContent = `共 ${notes.length} 条`;
+        $("#list").innerHTML = notes
+          .map((n) => {
+            const active = n.id === activeId;
+            return `
+              <div class="item ${active ? "is-active" : ""}" data-id="${escapeHtml(n.id)}">
+                <div class="item__t">${escapeHtml(n.title || "未命名")}</div>
+                <div class="item__m">
+                  <span>${escapeHtml(n.updatedAt)}</span>
+                  <span>字数 ${String((n.content || "").length)}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      };
+
+      const createNote = (title, content) => {
+        const n = { id: id(), title: title || "新笔记", content: content || "", updatedAt: now() };
+        notes.unshift(n);
+        save();
+        setActive(n.id);
+      };
+
+      const updateActive = () => {
+        const n = notes.find((x) => x.id === activeId);
+        if (!n) return;
+        n.title = $("#title").value;
+        n.content = $("#content").value;
+        n.updatedAt = now();
+        $("#preview").innerHTML = escapeHtml(n.content);
+        dirty = true;
+        setStatus();
+        renderList();
+      };
+
+      const persistActive = () => {
+        if (!dirty) return;
+        save();
+        dirty = false;
+        setStatus();
+      };
+
+      $("#list").addEventListener("click", (e) => {
+        const item = e.target.closest(".item");
+        const nid = item?.getAttribute("data-id");
+        if (nid) setActive(nid);
+      });
+
+      $("#btnNew").addEventListener("click", () => createNote("新笔记", ""));
+      $("#btnDuplicate").addEventListener("click", () => {
+        const n = notes.find((x) => x.id === activeId);
+        if (!n) return;
+        createNote((n.title || "未命名") + "（副本）", n.content || "");
+      });
+      $("#btnDelete").addEventListener("click", () => {
+        if (!activeId) return;
+        notes = notes.filter((x) => x.id !== activeId);
+        save();
+        activeId = "";
+        if (notes[0]) setActive(notes[0].id);
+        else createNote("新笔记", "");
+      });
+
+      $("#title").addEventListener("input", updateActive);
+      $("#content").addEventListener("input", updateActive);
+      window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          persistActive();
+        }
+      });
+      window.addEventListener("beforeunload", () => persistActive());
+      window.setInterval(persistActive, 1200);
+
+      load();
+      if (notes.length === 0) {
+        notes = [
+          { id: id(), title: "欢迎", content: "这是一个用于测试的迷你笔记应用。\\n\\n支持：\\n- 左侧列表\\n- 右侧编辑/预览\\n- 本地存储\\n- Ctrl/⌘ + S 保存", updatedAt: now() },
+          { id: id(), title: "快捷键", content: "按 Ctrl/⌘ + S 立即保存。\\n切换笔记会自动保存到 localStorage。", updatedAt: now() },
+        ];
+        save();
+      }
+      setActive(notes[0].id);
+    </script>
+  </body>
+</html>

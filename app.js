@@ -240,6 +240,312 @@ const toggleSkeleton = () => {
   $(".content").classList.toggle("skeleton");
 };
 
+const formatBytes = (bytes) => {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+};
+
+const copyText = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "true");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  }
+};
+
+const setupTabs = () => {
+  const root = $('[data-tabs="layoutTabs"]');
+  if (!root) return;
+  const buttons = $$(".tabs__btn", root);
+  const panels = $$(".tabpanel", root);
+
+  const setActive = (name) => {
+    buttons.forEach((b) => {
+      const active = (b.dataset.tab ?? "") === name;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    panels.forEach((p) => {
+      const active = (p.dataset.panel ?? "") === name;
+      p.classList.toggle("is-hidden", !active);
+    });
+  };
+
+  buttons.forEach((b) => b.addEventListener("click", () => setActive(b.dataset.tab ?? "intro")));
+  setActive("intro");
+};
+
+const setupAccordion = () => {
+  const root = $("#accordion");
+  if (!root) return;
+  root.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-acc]");
+    if (!btn) return;
+    const panelId = btn.getAttribute("data-acc");
+    const panel = panelId ? $("#" + CSS.escape(panelId)) : null;
+    if (!panel) return;
+    const expanded = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", expanded ? "false" : "true");
+    panel.hidden = expanded;
+  });
+};
+
+const setupStatsAndLog = () => {
+  const sConcurrent = $("#sConcurrent");
+  const sHit = $("#sHit");
+  const sQueue = $("#sQueue");
+  const statsJson = $("#statsJson");
+  const btnGenStats = $("#btnGenStats");
+  const btnCopyJson = $("#btnCopyJson");
+  const btnAddLog = $("#btnAddLog");
+  const btnClearLog = $("#btnClearLog");
+  const timeline = $("#timeline");
+  if (!sConcurrent || !sHit || !sQueue || !statsJson || !btnGenStats || !btnCopyJson || !btnAddLog || !btnClearLog || !timeline) return;
+
+  const makeStats = () => {
+    const concurrent = rand(6, 220);
+    const hit = rand(72, 99) + rand(0, 9) / 10;
+    const queue = rand(0, 320);
+    return { concurrent, hitRate: hit, queue, updatedAt: nowLabel() };
+  };
+
+  const renderStats = (s) => {
+    sConcurrent.textContent = String(s.concurrent);
+    sHit.textContent = `${s.hitRate.toFixed(1)}%`;
+    sQueue.textContent = String(s.queue);
+    statsJson.textContent = JSON.stringify(s, null, 2);
+  };
+
+  let logs = [];
+  const pushLog = (title, meta) => {
+    logs.unshift({ id: crypto.randomUUID?.() ?? String(Date.now()) + String(Math.random()), title, meta, at: nowLabel() });
+    logs = logs.slice(0, 8);
+    timeline.innerHTML = logs
+      .map((l) => {
+        return `
+          <div class="titem">
+            <div class="titem__dot" aria-hidden="true"></div>
+            <div class="titem__main">
+              <div class="titem__title">${escapeHtml(l.title)}</div>
+              <div class="titem__meta">${escapeHtml(l.at)} · ${escapeHtml(l.meta)}</div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  };
+
+  const refresh = () => {
+    renderStats(makeStats());
+    pushLog("系统启动", "初始化 UI 组件");
+    pushLog("读取配置", "使用本地主题偏好");
+    pushLog("渲染完成", "布局/表单/表格已准备");
+  };
+
+  btnGenStats.addEventListener("click", () => {
+    renderStats(makeStats());
+    pushLog("刷新统计", "生成随机数据");
+    toast({ title: "统计已生成", message: "已更新面板与 JSON", variant: "success" });
+  });
+
+  btnCopyJson.addEventListener("click", async () => {
+    const ok = await copyText(statsJson.textContent || "");
+    toast({ title: ok ? "已复制" : "复制失败", message: ok ? "JSON 已复制到剪贴板" : "浏览器阻止了剪贴板写入", variant: ok ? "success" : "warning" });
+  });
+
+  btnAddLog.addEventListener("click", () => {
+    pushLog(pick(["请求完成", "缓存命中", "任务重试", "队列更新", "连接恢复"]), pick(["耗时 42ms", "耗时 110ms", "耗时 260ms", "异常已恢复", "触发降级"]));
+  });
+  btnClearLog.addEventListener("click", () => {
+    logs = [];
+    timeline.innerHTML = "";
+    toast({ title: "已清空", message: "时间线已清空（演示）", variant: "info" });
+  });
+
+  $("#btnEmptyAction")?.addEventListener("click", () => toast({ title: "创建", message: "点击了空状态操作（演示）", variant: "info" }));
+
+  refresh();
+};
+
+const setupKanban = () => {
+  const board = $("#kanbanBoard");
+  const btnReset = $("#btnResetKanban");
+  if (!board || !btnReset) return;
+
+  const initial = () => [
+    { id: "k1", col: "todo", title: "设计评审", meta: "P1 · UI" },
+    { id: "k2", col: "todo", title: "对齐间距", meta: "P2 · CSS" },
+    { id: "k3", col: "doing", title: "接入接口", meta: "P1 · API" },
+    { id: "k4", col: "doing", title: "修复兼容", meta: "P3 · Web" },
+    { id: "k5", col: "done", title: "初始化项目", meta: "Done · Git" },
+  ];
+
+  let cards = initial();
+
+  const render = () => {
+    const lists = {
+      todo: $('[data-list="todo"]', board),
+      doing: $('[data-list="doing"]', board),
+      done: $('[data-list="done"]', board),
+    };
+    Object.values(lists).forEach((l) => (l.innerHTML = ""));
+    cards.forEach((c) => {
+      const el = document.createElement("div");
+      el.className = "kan-card";
+      el.setAttribute("draggable", "true");
+      el.dataset.id = c.id;
+      el.innerHTML = `
+        <div class="kan-card__title">${escapeHtml(c.title)}</div>
+        <div class="kan-card__meta">${escapeHtml(c.meta)}</div>
+      `;
+      lists[c.col]?.appendChild(el);
+    });
+    ["todo", "doing", "done"].forEach((k) => {
+      const count = cards.filter((c) => c.col === k).length;
+      board.querySelector(`[data-count="${k}"]`)?.replaceChildren(document.createTextNode(String(count)));
+    });
+  };
+
+  const setOver = (list, over) => list.classList.toggle("is-over", over);
+
+  board.addEventListener("dragstart", (e) => {
+    const el = e.target.closest(".kan-card");
+    if (!el) return;
+    el.classList.add("is-dragging");
+    e.dataTransfer.setData("text/plain", el.dataset.id ?? "");
+    e.dataTransfer.effectAllowed = "move";
+  });
+  board.addEventListener("dragend", (e) => {
+    const el = e.target.closest(".kan-card");
+    el?.classList.remove("is-dragging");
+    $$(".kan-list", board).forEach((l) => setOver(l, false));
+  });
+  $$(".kan-list", board).forEach((list) => {
+    list.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      setOver(list, true);
+      e.dataTransfer.dropEffect = "move";
+    });
+    list.addEventListener("dragleave", () => setOver(list, false));
+    list.addEventListener("drop", (e) => {
+      e.preventDefault();
+      setOver(list, false);
+      const id = e.dataTransfer.getData("text/plain");
+      const col = list.dataset.list;
+      if (!id || !col) return;
+      const c = cards.find((x) => x.id === id);
+      if (!c) return;
+      c.col = col;
+      render();
+    });
+  });
+
+  btnReset.addEventListener("click", () => {
+    cards = initial();
+    render();
+    toast({ title: "已重置", message: "看板已恢复默认状态", variant: "info" });
+  });
+
+  render();
+};
+
+const setupUpload = () => {
+  const dropzone = $("#dropzone");
+  const fileInput = $("#fileInput");
+  const grid = $("#fileGrid");
+  const btnClear = $("#btnClearFiles");
+  if (!dropzone || !fileInput || !grid || !btnClear) return;
+
+  let items = [];
+
+  const addFiles = (files) => {
+    const arr = Array.from(files ?? []);
+    arr.forEach((f) => {
+      const id = crypto.randomUUID?.() ?? String(Date.now()) + String(Math.random());
+      const url = f.type.startsWith("image/") ? URL.createObjectURL(f) : "";
+      items.push({ id, name: f.name, size: f.size, type: f.type, url });
+    });
+    render();
+  };
+
+  const clear = () => {
+    items.forEach((i) => i.url && URL.revokeObjectURL(i.url));
+    items = [];
+    render();
+  };
+
+  const render = () => {
+    grid.innerHTML = items
+      .map((i) => {
+        const thumb = i.url
+          ? `<img src="${escapeAttr(i.url)}" alt="${escapeAttr(i.name)}" />`
+          : `<div class="muted">${escapeHtml((i.type || "file").split("/")[0])}</div>`;
+        return `
+          <div class="file" data-id="${escapeAttr(i.id)}">
+            <div class="file__thumb">${thumb}</div>
+            <div class="file__meta">
+              <div style="min-width:0">
+                <div class="file__name" title="${escapeAttr(i.name)}">${escapeHtml(i.name)}</div>
+                <div class="file__size">${escapeHtml(formatBytes(i.size))}</div>
+              </div>
+              <div class="file__actions">
+                <button class="btn btn--ghost btn--sm" type="button" data-remove="${escapeAttr(i.id)}">移除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  };
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener("change", () => addFiles(fileInput.files));
+  btnClear.addEventListener("click", () => {
+    clear();
+    toast({ title: "已清空", message: "文件预览已清空", variant: "info" });
+  });
+
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("is-over");
+  });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-over"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("is-over");
+    addFiles(e.dataTransfer.files);
+  });
+
+  grid.addEventListener("click", (e) => {
+    const id = e.target.closest("button[data-remove]")?.getAttribute("data-remove");
+    if (!id) return;
+    const idx = items.findIndex((x) => x.id === id);
+    if (idx < 0) return;
+    const it = items[idx];
+    if (it.url) URL.revokeObjectURL(it.url);
+    items.splice(idx, 1);
+    render();
+  });
+};
+
 const init = () => {
   setTheme(getTheme());
 
@@ -360,6 +666,12 @@ const init = () => {
     drawChart(Array.from({ length: 12 }).map(() => rand(20, 100)));
   });
   obs.observe($("#chart"));
+
+  setupTabs();
+  setupAccordion();
+  setupStatsAndLog();
+  setupKanban();
+  setupUpload();
 };
 
 init();
